@@ -51,7 +51,7 @@ async function resolveRoster() {
 	const players = [];
 	const failed = [];
 
-	for (const { gameName, tagLine } of roster) {
+	for (const { gameName, tagLine, retired } of roster) {
 		const riotId = `${gameName}#${tagLine}`;
 		try {
 			if (!OFFLINE) {
@@ -71,7 +71,7 @@ async function resolveRoster() {
 				};
 			}
 			if (!accounts[riotId]) throw new Error("not in cache, run without --offline first");
-			players.push({ name: gameName, tag: tagLine, riotId, ...accounts[riotId] });
+			players.push({ name: gameName, tag: tagLine, riotId, ...accounts[riotId], ...(retired && { retired }) });
 		} catch (err) {
 			console.error(`❌ ${riotId}: ${err.message}`);
 			failed.push(riotId);
@@ -275,12 +275,13 @@ async function main() {
 		ddragonVersion: ddragon.version,
 		minGames: MIN_GAMES,
 		minDuoGames: MIN_DUO_GAMES,
-		players: players.map(({ puuid, name, tag, iconId, level }) => ({
+		players: players.map(({ puuid, name, tag, iconId, level, retired }) => ({
 			puuid,
 			name,
 			tag,
 			iconId,
 			level,
+			...(retired && { retired }),
 			...(portraits[puuid] && { portrait: portraits[puuid] }),
 		})),
 		currentSeason: seasonList.at(-1).year,

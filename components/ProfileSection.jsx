@@ -93,6 +93,12 @@ function VerdictPanel({ site, profile, index, total, backdrop }) {
 		["Win rate", pct(stat.winRate), null],
 		["KDA", formatStat("decimal2", stat.kda), `${formatStat("decimal", stat.kills)} / ${formatStat("decimal", stat.deaths)} / ${formatStat("decimal", stat.assists)}`],
 		main && ["Main", main.name, `${main.games} games · ${pct(main.wins / main.games)}`],
+		stat.nemesis && [
+			"Most hated",
+			stat.nemesis.name,
+			`Lost ${stat.nemesis.losses} of ${stat.nemesis.games} against`,
+			"col-span-full",
+		],
 	].filter(Boolean);
 
 	return (
@@ -129,10 +135,20 @@ function VerdictPanel({ site, profile, index, total, backdrop }) {
 								style={{ textShadow: `0 0 48px ${mix(accent, 50)}` }}
 							>
 								{player.name}
+								{player.retired && (
+									<span className="ml-3 align-middle font-sans text-base font-normal normal-case italic tracking-normal text-muted/60 sm:text-lg">
+										(Retired)
+									</span>
+								)}
 							</h3>
 						</div>
 						<p className="title-display mt-6 text-2xl text-gold-pale md:text-3xl">{title}</p>
 						<p className="mt-2 max-w-2xl text-sm leading-relaxed text-gold-pale/80">{headline}</p>
+						{player.name === "The Hooker" && stat.totals.notThresh != null && (
+							<p className="eyebrow mt-4 text-[0.65rem] text-[var(--accent)]">
+								Clerical errors: {stat.totals.notThresh} game{stat.totals.notThresh === 1 ? "" : "s"} not on Thresh
+							</p>
+						)}
 					</header>
 
 					<div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
@@ -143,8 +159,8 @@ function VerdictPanel({ site, profile, index, total, backdrop }) {
 								</blockquote>
 							)}
 							<dl className="mt-8 grid grid-cols-2 gap-px border border-[var(--accent-soft)] bg-[var(--accent-faint)] sm:grid-cols-[1fr_1fr_1fr_1.4fr]">
-								{stats.map(([label, value, sub]) => (
-									<div key={label} className="bg-abyss/75 px-4 py-3 backdrop-blur-md">
+								{stats.map(([label, value, sub, span]) => (
+									<div key={label} className={`bg-abyss/75 px-4 py-3 backdrop-blur-md ${span ?? ""}`}>
 										<dt className="eyebrow text-[0.6rem] text-muted">{label}</dt>
 										<dd className="title-display mt-1.5 truncate text-2xl normal-case text-gold-pale">{value}</dd>
 										{sub && <dd className="mt-1 truncate text-[0.65rem] text-muted">{sub}</dd>}
