@@ -2,6 +2,7 @@
 // Fetches every roster match in each season (cached + de-duplicated) and writes data/site.json.
 //   npm run gen-data              fetch new matches, then aggregate
 //   npm run gen-data -- --offline aggregate from the cache only (no Riot API calls)
+//   npm run gen-data -- --only="Nubblys,Uncle"  only list new matches for these players (others use the cache)
 import fs from "fs";
 import path from "path";
 import "dotenv/config";
@@ -26,6 +27,11 @@ import { aggregate } from "../lib/aggregate.js";
 import { MODES, SEASONS, MIN_GAMES, MIN_DUO_GAMES } from "../lib/modes.js";
 
 const OFFLINE = process.argv.includes("--offline");
+const ONLY = process.argv
+	.find((arg) => arg.startsWith("--only="))
+	?.slice("--only=".length)
+	.split(",")
+	.map((name) => name.trim().toLowerCase());
 const CONCURRENCY = 4;
 const ID_OVERLAP_SECS = 2 * 24 * 60 * 60; // re-list a little before the last run to be safe
 
@@ -99,6 +105,7 @@ async function collectMatchIds(players) {
 	const ids = new Set();
 
 	for (const player of players) {
+		const listNew = !OFFLINE && (!ONLY || ONLY.includes(player.name.toLowerCase()));
 		const counts = Object.fromEntries(seasonList.map((season) => [season.year, 0]));
 		for (const queue of allQueues) {
 			// Older caches had one season per key, by Riot ID or (before that) by PUUID
@@ -114,7 +121,7 @@ async function collectMatchIds(players) {
 
 				// A finished season only needs listing once after it ends
 				const finished = season.end && entry.fetchedAt >= toSecs(season.end);
-				if (!OFFLINE && !finished) {
+				if (listNew && !finished) {
 					const startSecs = toSecs(season.start);
 					const since = entry.fetchedAt ? Math.max(startSecs, entry.fetchedAt - ID_OVERLAP_SECS) : startSecs;
 					const fetchedAt = Math.floor(Date.now() / 1000);
