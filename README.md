@@ -74,9 +74,10 @@ npm run gen-data -- --offline    # rebuild data/site.json from the cache only, n
 
 - **Portraits**: [`data/portraits.json`](data/portraits.json) sets the champion and skins (by name, as in the client) shown for each player. Two skins crossfade. Run `npm run gen-data -- --offline` after editing.
 - **Player**: add `{ "gameName": "...", "tagLine": "..." }` to `data/players.json` and run `npm run gen-data`.
+- **Retiring a player**: add `"retired": true` to their entry in `data/players.json` and run `npm run gen-data -- --offline`. Their stats stay; their name shows "(Retired)".
 - **Mode**: modes with no games this season are hidden automatically. Add an entry to `MODES` in [`lib/modes.js`](lib/modes.js) with its queue ids from [queues.json](https://static.developer.riotgames.com/docs/lol/queues.json). Plain ARAM (queue 450) is there, commented out.
 - **Season**: add its start date to `SEASONS` in the same file. Each season ends where the next one starts, and the newest is the default on the site.
-- `MIN_GAMES` and `MIN_DUO_GAMES` live in the same file.
+- `MIN_GAMES`, `MIN_DUO_GAMES` and `MIN_NEMESIS_GAMES` (games against a champion before it can be someone's most hated) live in the same file.
 
 ## Tech stack
 
